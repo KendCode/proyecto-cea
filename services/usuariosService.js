@@ -1,7 +1,9 @@
+
 import {
-    createUserWithEmailAndPassword
-}
-from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+    createUserWithEmailAndPassword,
+    deleteUser,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 
 import {
     doc,
@@ -11,90 +13,117 @@ import {
     getDocs,
     updateDoc,
     deleteDoc
-}
-from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
+// Autenticación secundaria para crear cuentas
 import {
-    auth
-}
-from "../firebase/auth.js";
+    authSecundario
+} from "../firebase/auth-secundario.js";
 
+// Firestore mantiene la conexión principal
 import {
     db
-}
-from "../firebase/firestore.js";
+} from "../firebase/firestore.js";
+
 
 // ==========================
 // CREAR USUARIO
 // ==========================
-export async function crearUsuario(
-    data
-) {
 
-    const cred =
-        await createUserWithEmailAndPassword(
-            auth,
+export async function crearUsuario(data) {
+
+    let cred = null;
+
+    try {
+
+        // 1. Crear la cuenta utilizando Authentication secundaria
+        cred = await createUserWithEmailAndPassword(
+            authSecundario,
             data.correo,
             data.password
         );
 
-    const uid =
-        cred.user.uid;
+        const uid = cred.user.uid;
 
-    await setDoc(
-        doc(db, "usuarios", uid),
-        {
+        // 2. Registrar los datos del usuario en Firestore
+        await setDoc(
+            doc(db, "usuarios", uid),
+            {
+                uid,
 
-            uid,
+                usuario: data.usuario,
+                nombre: data.nombre,
+                ap_paterno: data.ap_paterno,
+                ap_materno: data.ap_materno,
+                ci: data.ci,
+                correo: data.correo,
+                nro_celular: data.nro_celular,
+                rol: data.rol,
+                sexo: data.sexo,
+                fecha_nac: data.fecha_nac,
 
-            usuario:
-                data.usuario,
+                fechaRegistro: serverTimestamp(),
 
-            nombre:
-                data.nombre,
+                estado: data.estado
+            }
+        );
 
-            ap_paterno:
-                data.ap_paterno,
+        // 3. Devolver el UID creado
+        return uid;
 
-            ap_materno:
-                data.ap_materno,
+    } catch (error) {
 
-            ci:
-                data.ci,
+        // 4. Si falla Firestore, intentar eliminar
+        // la cuenta secundaria recién creada
+        if (cred?.user) {
 
-            correo:
-                data.correo,
+            try {
 
-            nro_celular:
-                data.nro_celular,
+                await deleteUser(cred.user);
 
-            rol:
-                data.rol,
+            } catch (errorEliminacion) {
 
-            sexo:
-                data.sexo,
+                console.error(
+                    "No se pudo eliminar la cuenta secundaria:",
+                    errorEliminacion
+                );
 
-            fecha_nac:
-                data.fecha_nac,
-
-            fechaRegistro:
-                serverTimestamp(),
-
-            estado:
-                data.estado
+            }
 
         }
-    );
+
+        throw error;
+
+    } finally {
+
+        // 5. Cerrar únicamente la sesión secundaria
+        try {
+
+            if (authSecundario.currentUser) {
+
+                await signOut(authSecundario);
+
+            }
+
+        } catch (errorCierre) {
+
+            console.error(
+                "Error al cerrar la sesión secundaria:",
+                errorCierre
+            );
+
+        }
+
+    }
 
 }
+
+
 // ==========================
 // ACTUALIZAR USUARIO
 // ==========================
 
-export async function actualizarUsuario(
-    id,
-    data
-) {
+export async function actualizarUsuario(id, data) {
 
     await updateDoc(
         doc(db, "usuarios", id),
@@ -102,23 +131,25 @@ export async function actualizarUsuario(
     );
 
 }
+
+
 // ==========================
 // OBTENER USUARIOS
 // ==========================
+
 export async function obtenerUsuarios() {
 
-    const querySnapshot =
-        await getDocs(
-            collection(db, "usuarios")
-        );
+    const querySnapshot = await getDocs(
+        collection(db, "usuarios")
+    );
 
     const usuarios = [];
 
-    querySnapshot.forEach(doc => {
+    querySnapshot.forEach(documento => {
 
         usuarios.push({
-            id: doc.id,
-            ...doc.data()
+            id: documento.id,
+            ...documento.data()
         });
 
     });
@@ -126,9 +157,12 @@ export async function obtenerUsuarios() {
     return usuarios;
 
 }
+
+
 // ==========================
 // ELIMINAR USUARIO
 // ==========================
+
 export async function eliminarUsuario(uid) {
 
     await deleteDoc(

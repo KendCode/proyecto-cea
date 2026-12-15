@@ -4,7 +4,7 @@
   // https://firebase.google.com/docs/web/setup#available-libraries
 
   // Your web app's Firebase configuration
-  const firebaseConfig = {
+  export const firebaseConfig = {
     apiKey: "AIzaSyAoL8JmTqbR94PFe-o10sPhkK7LCvhpIHA",
     authDomain: "proyecto-cea-fe5cf.firebaseapp.com",
     projectId: "proyecto-cea-fe5cf",

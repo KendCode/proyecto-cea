@@ -578,3 +578,103 @@
     background:#bb2d3b;
     transform:translateY(-2px);
 }
+/* Ajustes para la administración de periodos académicos */
+.periodo-estado {
+    margin-top: 7px;
+    color: var(--txt-muted);
+    font-size: 11px;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+#btnProcesarPromociones:disabled,
+.acciones-grid .btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    filter: grayscale(.25);
+}
+
+#mensajeAbrirGestion {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-elevated);
+    font-size: 13px;
+}
+
+#tablaPeriodos td,
+#tablaPromociones td {
+    white-space: nowrap;
+}
+
+/* =========================================================
+   MODALES PROFESIONALES – GESTIÓN ACADÉMICA
+========================================================= */
+.modal-backdrop {
+    padding: 22px;
+    overflow-y: auto;
+    background: rgba(8, 15, 30, .72);
+    backdrop-filter: blur(7px);
+}
+.modal {
+    max-height: calc(100vh - 44px);
+    overflow-y: auto;
+    box-shadow: 0 24px 70px rgba(0,0,0,.30);
+}
+.modal-lg { max-width: 700px; }
+.modal-title { display:flex; align-items:center; gap:10px; }
+.modal-title i { color:var(--accent); }
+.modal-close { width:34px; height:34px; border-radius:9px; font-size:25px; }
+.modal-close:hover { background:var(--bg-elevated); }
+.modal-feedback {
+    display:block;
+    padding:10px 12px;
+    margin:0 0 16px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:var(--bg-elevated);
+    color:var(--txt-secondary);
+    font-size:12px;
+    line-height:1.5;
+}
+.modal-feedback:empty { display:none; }
+.modal-feedback.error { color:var(--danger); border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.08); }
+.modal-feedback.success { color:var(--accent-3); border-color:rgba(16,185,129,.35); }
+.periodo-preview {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:13px 15px;
+    margin:-2px 0 18px;
+    border:1px solid rgba(59,130,246,.25);
+    border-radius:10px;
+    background:rgba(59,130,246,.08);
+    color:var(--txt-secondary);
+    font-size:13px;
+}
+.periodo-preview strong { color:var(--accent); font-family:var(--mono); font-size:15px; }
+.alert-info-custom,.alert-warning-custom {
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:13px 15px;
+    margin:12px 0 18px;
+    border-radius:10px;
+    font-size:12px;
+    line-height:1.6;
+}
+.alert-info-custom { color:var(--accent); background:rgba(59,130,246,.09); border:1px solid rgba(59,130,246,.24); }
+.alert-warning-custom { color:#d99a25; background:rgba(245,158,11,.09); border:1px solid rgba(245,158,11,.25); }
+.alert-info-custom i,.alert-warning-custom i { font-size:17px; margin-top:1px; }
+.modal-footer .btn { min-height:38px; }
+.acciones-grid .btn { min-height:40px; }
+.acciones-grid .btn:disabled { opacity:.48; cursor:not-allowed; }
+@media(max-width:600px) {
+    .modal-backdrop { padding:12px; }
+    .modal { padding:20px; max-height:calc(100vh - 24px); }
+    .form-row { grid-template-columns:1fr; gap:0; }
+    .modal-footer { flex-wrap:wrap; }
+    .modal-footer .btn { flex:1; justify-content:center; }
+    .periodo-preview { align-items:flex-start; flex-direction:column; }
+}

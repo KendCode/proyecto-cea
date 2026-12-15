@@ -122,9 +122,9 @@
                         <i class="fas fa-calendar"></i>
                     </div>
                     <div class="stat-value" id="gestionActual">Cargando...</div>
-                    <div class="stat-label">
-                        Gestión Activa
-                    </div>
+                    <div class="stat-label">Periodo académico vigente</div>
+                    <div class="periodo-estado" id="estadoAcademicoActual">Consultando estado...</div>
+                    <div class="periodo-estado" id="estadoInscripcionActual">Consultando inscripciones...</div>
 
                 </div>
 
@@ -206,6 +206,8 @@
 
                 <div class="acciones-grid">
 
+                    <button id="btnCrearPeriodo" class="btn btn-primary"><i class="fas fa-calendar-plus"></i> Crear nuevo periodo</button>
+
                     <button id="btnAbrirGestion" class="btn btn-success">
 
                         <i class="fas fa-lock-open"></i>
@@ -214,25 +216,57 @@
                     </button>
 
                     <button id="btnCerrarGestion" class="btn btn-danger">
-
                         <i class="fas fa-lock"></i>
-                        Cerrar Gestión
-
+                        Cerrar periodo académico
                     </button>
 
-                    <button id="btnProcesarPromociones" class="btn btn-primary">
+                    <button id="btnAbrirInscripciones" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i>
+                        Abrir inscripciones
+                    </button>
 
+                    <button id="btnCerrarInscripciones" class="btn btn-ghost">
+                        <i class="fas fa-user-lock"></i>
+                        Cerrar inscripciones
+                    </button>
+
+                    <button id="btnProcesarPromociones" class="btn btn-primary" title="Consultar estado de promociones">
                         <i class="fas fa-graduation-cap"></i>
-                        Procesar Promociones
-
+                        Promociones (en revisión)
                     </button>
 
                 </div>
 
             </div>
 
-            <!-- TABLA -->
+            <!-- PERIODOS REGISTRADOS -->
+            <div class="panel-card mt-4">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">Periodos registrados</div>
+                        <div class="section-sub">Consulta de los periodos existentes en Firestore. Los registros del formato anterior se muestran sin modificarlos.</div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Estado académico</th>
+                                <th>Estado inscripción</th>
+                                <th>Fecha inicio</th>
+                                <th>Formato</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaPeriodos">
+                            <tr><td colspan="6">Cargando periodos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
+            <!-- HISTORIAL DE PROMOCIONES -->
             <div class="panel-card mt-4">
 
                 <div class="section-header">
@@ -244,7 +278,7 @@
                         </div>
 
                         <div class="section-sub">
-                            Últimos movimientos realizados
+                            Registros históricos existentes (solo lectura)
                         </div>
 
                     </div>
@@ -278,139 +312,78 @@
         </div>
 
     </main>
-    <!-- MODAL ABRIR GESTIÓN -->
-    <div class="modal-backdrop" id="modalAbrir">
-
-        <div class="modal">
-
-            <div class="modal-header">
-                <h3 class="modal-title">
-                    Abrir Gestión Académica
-                </h3>
-
-                <button class="modal-close" onclick="cerrarModal('modalAbrir')">
-                    &times;
-                </button>
-            </div>
-
-            <p class="modal-text">
-                Seleccione la nueva gestión que desea habilitar.
-            </p>
-
-            <div class="form-group">
-
-                <label class="form-label">
-                    Nueva Gestión
-                </label>
-                <select id="gestionNueva" class="form-control">
-                </select>
-            </div>
-
-            <div class="modal-footer">
-
-                <button class="btn btn-ghost" onclick="cerrarModal('modalAbrir')">
-
-                    Cancelar
-
-                </button>
-
-                <button class="btn btn-success" id="confirmarAbrir">
-
-                    Abrir Gestión
-
-                </button>
-
-            </div>
-
+    <!-- MODAL CREAR PERIODO -->
+    <div class="modal-backdrop" id="modalCrearPeriodo" role="dialog" aria-modal="true" aria-labelledby="tituloCrearPeriodo">
+      <div class="modal modal-lg">
+        <div class="modal-header"><h3 class="modal-title" id="tituloCrearPeriodo"><i class="bi bi-calendar-plus"></i> Crear nuevo periodo académico</h3><button class="modal-close" type="button" data-cerrar-modal="modalCrearPeriodo">&times;</button></div>
+        <p class="modal-text">El sistema sugerirá el siguiente semestre según el último periodo registrado. Puede modificarlo antes de guardar. El nuevo periodo quedará cerrado inicialmente.</p>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="nuevoSemestre">Semestre</label><select id="nuevoSemestre" class="form-control"><option value="1">I — Primer semestre</option><option value="2">II — Segundo semestre</option></select></div>
+          <div class="form-group"><label class="form-label" for="nuevaGestion">Gestión (año)</label><input id="nuevaGestion" class="form-control" type="number" min="2020" max="2100" step="1" required></div>
         </div>
-
+        <div class="periodo-preview">Código que se creará: <strong id="codigoPeriodoPreview">I-2027</strong></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="fechaInicioPeriodo">Inicio académico</label><input id="fechaInicioPeriodo" class="form-control" type="date" required></div>
+          <div class="form-group"><label class="form-label" for="fechaFinPeriodo">Fin académico</label><input id="fechaFinPeriodo" class="form-control" type="date" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="fechaInicioInscripcion">Inicio de inscripciones</label><input id="fechaInicioInscripcion" class="form-control" type="date" required></div>
+          <div class="form-group"><label class="form-label" for="fechaFinInscripcion">Fin de inscripciones</label><input id="fechaFinInscripcion" class="form-control" type="date" required></div>
+        </div>
+        <div class="alert-info-custom"><i class="bi bi-info-circle"></i><span>Se creará un documento en <b>periodos</b> con ID único (por ejemplo, I-2027). No se sobrescribirán periodos existentes.</span></div>
+        <div id="mensajeCrearPeriodo" class="modal-feedback" role="status"></div>
+        <div class="modal-footer"><button class="btn btn-ghost" type="button" data-cerrar-modal="modalCrearPeriodo">Cancelar</button><button class="btn btn-primary" type="button" id="confirmarCrearPeriodo"><i class="fas fa-save"></i> Guardar periodo</button></div>
+      </div>
     </div>
 
-    <!-- MODAL PROCESAR -->
-    <div class="modal-backdrop" id="modalProcesar">
-
-        <div class="modal modal-lg">
-
-            <div class="modal-header">
-
-                <h3 class="modal-title">
-
-                    Procesar Promociones
-
-                </h3>
-
-                <button class="modal-close" onclick="cerrarModal('modalProcesar')">
-
-                    &times;
-
-                </button>
-
-            </div>
-
-            <div class="alert-danger-custom">
-
-                <i class="fas fa-triangle-exclamation"></i>
-
-                Esta acción evaluará a todos los
-                estudiantes activos y modificará
-                niveles académicos.
-
-            </div>
-
-            <div class="resumen-proceso">
-
-                <div>
-                    <strong>Gestión:</strong>
-                    <span id="gestionProceso">
-                        Cargando...
-                    </span>
-                </div>
-
-                <div>
-                    <strong>Estudiantes:</strong>
-                    <span id="cantidadEstudiantes">
-                        Cargando...
-                    </span>
-                </div>
-
-            </div>
-
-            <div class="form-group">
-
-                <label class="form-label">
-
-                    Escriba:
-
-                    <strong>
-                        PROCESAR
-                    </strong>
-
-                </label>
-
-                <input type="text" id="txtConfirmacion" class="form-control" placeholder="PROCESAR">
-
-            </div>
-
-            <div class="modal-footer">
-
-                <button class="btn btn-ghost" onclick="cerrarModal('modalProcesar')">
-
-                    Cancelar
-
-                </button>
-
-                <button class="btn btn-primary" id="confirmarProcesar" disabled>
-
-                    Procesar
-
-                </button>
-
-            </div>
-
-        </div>
-
+    <!-- MODAL ABRIR GESTION -->
+    <div class="modal-backdrop" id="modalAbrir" role="dialog" aria-modal="true" aria-labelledby="tituloAbrir">
+      <div class="modal">
+        <div class="modal-header"><h3 class="modal-title" id="tituloAbrir"><i class="bi bi-unlock"></i> Abrir gestión académica</h3><button class="modal-close" type="button" data-cerrar-modal="modalAbrir">&times;</button></div>
+        <p class="modal-text">Seleccione un periodo existente. Solo puede haber un periodo académico abierto a la vez.</p>
+        <div id="mensajeAbrirGestion" class="modal-feedback" role="status"></div>
+        <div class="form-group"><label class="form-label" for="gestionNueva">Periodo registrado</label><select id="gestionNueva" class="form-control"><option value="">Cargando...</option></select></div>
+        <div class="modal-footer"><button class="btn btn-ghost" type="button" data-cerrar-modal="modalAbrir">Cancelar</button><button class="btn btn-success" type="button" id="confirmarAbrir"><i class="fas fa-lock-open"></i> Activar periodo</button></div>
+      </div>
     </div>
 
+    <!-- MODAL CERRAR PERIODO -->
+    <div class="modal-backdrop" id="modalCerrarGestion" role="dialog" aria-modal="true" aria-labelledby="tituloCerrarGestion">
+      <div class="modal">
+        <div class="modal-header"><h3 class="modal-title" id="tituloCerrarGestion"><i class="bi bi-lock"></i> Cerrar periodo académico</h3><button class="modal-close" type="button" data-cerrar-modal="modalCerrarGestion">&times;</button></div>
+        <div class="alert-warning-custom"><i class="bi bi-exclamation-triangle"></i><span>Al cerrar el periodo, dejará de estar vigente. Esta acción no elimina notas, estudiantes ni inscripciones.</span></div>
+        <p class="modal-text" id="textoCerrarGestion">¿Confirma que desea cerrar el periodo académico activo?</p>
+        <div class="modal-footer"><button class="btn btn-ghost" type="button" data-cerrar-modal="modalCerrarGestion">Cancelar</button><button class="btn btn-danger" type="button" id="confirmarCerrarGestion">Sí, cerrar periodo</button></div>
+      </div>
+    </div>
+
+    <!-- MODAL ABRIR INSCRIPCIONES -->
+    <div class="modal-backdrop" id="modalAbrirInscripciones" role="dialog" aria-modal="true" aria-labelledby="tituloAbrirInscripciones">
+      <div class="modal">
+        <div class="modal-header"><h3 class="modal-title" id="tituloAbrirInscripciones"><i class="bi bi-person-plus"></i> Abrir inscripciones</h3><button class="modal-close" type="button" data-cerrar-modal="modalAbrirInscripciones">&times;</button></div>
+        <p class="modal-text">Se habilitará la inscripción para el periodo académico vigente. Esto no modifica el estado académico del periodo.</p>
+        <div class="modal-footer"><button class="btn btn-ghost" type="button" data-cerrar-modal="modalAbrirInscripciones">Cancelar</button><button class="btn btn-primary" type="button" id="confirmarAbrirInscripciones">Sí, abrir inscripciones</button></div>
+      </div>
+    </div>
+
+    <!-- MODAL CERRAR INSCRIPCIONES -->
+    <div class="modal-backdrop" id="modalCerrarInscripciones" role="dialog" aria-modal="true" aria-labelledby="tituloCerrarInscripciones">
+      <div class="modal">
+        <div class="modal-header"><h3 class="modal-title" id="tituloCerrarInscripciones"><i class="bi bi-person-lock"></i> Cerrar inscripciones</h3><button class="modal-close" type="button" data-cerrar-modal="modalCerrarInscripciones">&times;</button></div>
+        <p class="modal-text">Se impedirá registrar nuevas inscripciones mediante el flujo regular. El periodo académico continuará abierto.</p>
+        <div class="modal-footer"><button class="btn btn-ghost" type="button" data-cerrar-modal="modalCerrarInscripciones">Cancelar</button><button class="btn btn-danger" type="button" id="confirmarCerrarInscripciones">Sí, cerrar inscripciones</button></div>
+      </div>
+    </div>
+
+    <!-- MODAL PROMOCIONES: SOLO INFORMATIVO -->
+    <div class="modal-backdrop" id="modalPromociones" role="dialog" aria-modal="true" aria-labelledby="tituloPromociones">
+      <div class="modal">
+        <div class="modal-header"><h3 class="modal-title" id="tituloPromociones"><i class="bi bi-mortarboard"></i> Procesamiento de promociones</h3><button class="modal-close" type="button" data-cerrar-modal="modalPromociones">&times;</button></div>
+        <div class="alert-info-custom"><i class="bi bi-info-circle"></i><span>Esta función permanece en revisión para garantizar que la promoción considere las cinco calificaciones individuales, el nivel y la inscripción correspondiente.</span></div>
+        <p class="modal-text">Por seguridad, todavía no se ejecutará ningún cambio en los registros académicos.</p>
+        <div class="modal-footer"><button class="btn btn-primary" type="button" data-cerrar-modal="modalPromociones">Entendido</button></div>
+      </div>
+    </div>
 
      <!-- ================= MODAL CERRAR SESIÓN ================= -->
   <div id="modalCerrarSesion" class="logout-overlay">
@@ -480,79 +453,12 @@
         });
     </script>
     <script>
-
-        const sidebar = document.getElementById("sidebar");
-        const overlay = document.getElementById("sidebar-overlay");
-        const btnMenu = document.getElementById("btnMenu");
-
-        btnMenu.addEventListener("click", () => {
-
-            sidebar.classList.toggle("open");
-            overlay.classList.toggle("show");
-
-        });
-
-        overlay.addEventListener("click", () => {
-
-            sidebar.classList.remove("open");
-            overlay.classList.remove("show");
-
-        });
-        const modalAbrir =
-            document.getElementById("modalAbrir");
-
-        const modalCerrar =
-            document.getElementById("modalCerrar");
-
-        const modalProcesar =
-            document.getElementById("modalProcesar");
-
-        document
-            .getElementById("btnAbrirGestion")
-            .addEventListener("click", () => {
-
-                modalAbrir.classList.add("show");
-
-            });
-
-        document
-            .getElementById("btnCerrarGestion")
-            .addEventListener("click", () => {
-
-                modalCerrar.classList.add("show");
-
-            });
-
-        document
-            .getElementById("btnProcesarPromociones")
-            .addEventListener("click", () => {
-
-                modalProcesar.classList.add("show");
-
-            });
-        function cerrarModal(id) {
-
-            document
-                .getElementById(id)
-                .classList.remove("show");
-
-        }
-        const txt =
-            document.getElementById(
-                "txtConfirmacion"
-            );
-
-        const btnProcesar =
-            document.getElementById(
-                "confirmarProcesar"
-            );
-
-        txt.addEventListener("input", () => {
-
-            btnProcesar.disabled =
-                txt.value !== "PROCESAR";
-
-        });
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebar-overlay");
+      document.getElementById("btnMenu")?.addEventListener("click", () => { sidebar?.classList.toggle("open"); overlay?.classList.toggle("show"); });
+      overlay?.addEventListener("click", () => { sidebar?.classList.remove("open"); overlay.classList.remove("show"); });
+      function cerrarModalGestion(id) { document.getElementById(id)?.classList.remove("show"); }
+      window.cerrarModalGestion = cerrarModalGestion;
     </script>
 
 </body>

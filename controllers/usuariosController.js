@@ -195,11 +195,16 @@ btnGuardar.addEventListener(
             // ==========================
             // EDITAR
             // ==========================
+            // ==========================
+            // EDITAR
+            // ==========================
             else {
+
+                const { password, ...datosActualizacion } = data;
 
                 await actualizarUsuario(
                     uidEditar,
-                    data
+                    datosActualizacion
                 );
 
                 Swal.fire({
@@ -465,17 +470,15 @@ function renderUsuarios() {
                             >
                                     
                                 <i
-                                    class="bi ${
-                                        usuario.estado
-                                            ? 'bi-person-x-fill'
-                                            : 'bi-person-check-fill'
-                                    }"
+                                    class="bi ${usuario.estado
+                    ? 'bi-person-x-fill'
+                    : 'bi-person-check-fill'
+                }"
                                     style="
-                                        color:${
-                                            usuario.estado
-                                                ? '#f59e0b'
-                                                : '#10b981'
-                                        };
+                                        color:${usuario.estado
+                    ? '#f59e0b'
+                    : '#10b981'
+                };
                                     "
                                 ></i>
                                     
@@ -584,7 +587,7 @@ window.editarUsuario = (uid) => {
 // CAMBIAR ESTADO RAPIDO
 // ==========================
 window.toggleEstado =
-    async function(uid) {
+    async function (uid) {
 
         try {
 

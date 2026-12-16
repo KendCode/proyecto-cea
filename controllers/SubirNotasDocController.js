@@ -127,6 +127,73 @@ let carrerasMapa = {};
 let nivelesMapa = {};
 
 let modulosGlobal = [];
+
+let periodoActual = null;
+
+// ==========================
+// OBTENER PERIODO ACADÉMICO VIGENTE
+// ==========================
+
+async function cargarPeriodoAcademico() {
+
+  const campoGestion = document.getElementById("selGestion");
+  const btnGuardar = document.getElementById("btnGuardar");
+
+  try {
+
+    campoGestion.value = "Consultando periodo...";
+
+    const snapshot = await getDocs(
+      collection(db, "periodos")
+    );
+
+    const periodos = snapshot.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+
+    const periodosAbiertos = periodos.filter(p =>
+      p.codigo &&
+      p.estadoAcademico === "ABIERTO"
+    );
+
+    if (periodosAbiertos.length > 1) {
+      throw new Error("Existe más de un periodo académico abierto.");
+    }
+
+    if (periodosAbiertos.length === 0) {
+
+      periodoActual = null;
+
+      campoGestion.value = "Sin periodo académico abierto";
+
+      btnGuardar.disabled = true;
+
+      return null;
+    }
+
+    periodoActual = periodosAbiertos[0];
+
+    campoGestion.value = periodoActual.codigo;
+
+    btnGuardar.disabled = false;
+
+    return periodoActual;
+
+  } catch (error) {
+
+    console.error("Error al consultar el periodo:", error);
+
+    periodoActual = null;
+
+    campoGestion.value = "Error al consultar periodo";
+
+    btnGuardar.disabled = true;
+
+    return null;
+  }
+}
+
 // ==========================
 // LOGIN
 // ==========================
@@ -146,8 +213,9 @@ onAuthStateChanged(
 
     }
 
-    docenteUid =
-      user.uid;
+    docenteUid = user.uid;
+
+    await cargarPeriodoAcademico();
 
     await cargarAsignaciones();
 

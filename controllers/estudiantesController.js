@@ -9,7 +9,9 @@ import {
     eliminarEstudiante
 }
     from "../services/estudiantesService.js";
-
+import {
+    obtenerPeriodoAcademicoAbierto
+} from "../services/periodoService.js";
 // ==========================
 // VARIABLES
 // ==========================
@@ -23,13 +25,14 @@ let usuariosEstudiantes = [];
 let estudianteEditandoId = null;
 let estudianteEliminarId = null;
 
+let periodoActual = null;
 // ==========================
 // CARGAR DATOS
 // ==========================
 async function cargarDatos() {
 
     try {
-
+        periodoActual = await obtenerPeriodoAcademicoAbierto();
         estudiantes = await obtenerEstudiantes();
         usuariosEstudiantes = await obtenerUsuariosEstudiantes();
         usuarios = await obtenerUsuariosMapa();
@@ -201,19 +204,36 @@ window.filtrarTabla = function () {
 // ==========================
 // ABRIR MODAL (NUEVO)
 // ==========================
-window.abrirModal = function () {
+window.abrirModal = async function () {
 
     estudianteEditandoId = null;
 
-    document.getElementById("modalTitulo").textContent = "Nuevo Estudiante";
+    try {
 
-    cargarSelectEstudiantes();
-    document.getElementById("fUsuarioId").disabled = false;
-    document.getElementById("fCarrera").value = "";
-    document.getElementById("fNivel").value = "";
-    document.getElementById("fGestion").value = "2026";
+        periodoActual = await obtenerPeriodoAcademicoAbierto();
 
-    document.getElementById("modalEstudiante").classList.add("show");
+        document.getElementById("modalTitulo").textContent =
+            "Nuevo Estudiante";
+
+        cargarSelectEstudiantes();
+
+        document.getElementById("fUsuarioId").disabled = false;
+        document.getElementById("fCarrera").value = "";
+        document.getElementById("fNivel").value = "";
+
+        const campoGestion = document.getElementById("fGestion");
+
+        campoGestion.value = periodoActual.codigo;
+        campoGestion.readOnly = true;
+
+        document.getElementById("modalEstudiante").classList.add("show");
+
+    } catch (error) {
+
+        console.error(error);
+        alert(error.message);
+
+    }
 
 };
 
@@ -242,7 +262,12 @@ window.editarEstudiante = function (id) {
 
     document.getElementById("fCarrera").value = est.carreraId?.id || "";
     document.getElementById("fNivel").value = est.nivelId?.id || "";
-    document.getElementById("fGestion").value = est.gestion;
+    const campoGestion = document.getElementById("fGestion");
+
+    campoGestion.value =
+        est.periodoCodigo || est.gestion || "Periodo anterior";
+
+    campoGestion.readOnly = true;
 
     document.getElementById("modalEstudiante").classList.add("show");
 
@@ -255,6 +280,7 @@ window.cerrarModal = function () {
 
     document.getElementById("modalEstudiante").classList.remove("show");
     document.getElementById("fUsuarioId").disabled = false;
+    document.getElementById("fGestion").readOnly = true;
     estudianteEditandoId = null;
 
 };

@@ -1,0 +1,294 @@
+
+/* ==========================================
+   CEA ABYA YALA
+   ESTILOS ESPECÍFICOS - PERMISOS
+========================================== */
+
+/* ENCABEZADO */
+
+.page-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.page-heading h1 {
+    color: var(--txt-primary);
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    margin: 5px 0 6px;
+}
+
+.page-heading p {
+    color: var(--txt-muted);
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+/* AVISO INFORMATIVO */
+
+.permission-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 15px 18px;
+    margin-bottom: 22px;
+
+    border: 1px solid rgba(59,130,246,.25);
+    border-radius: var(--radius);
+
+    background: rgba(59,130,246,.08);
+}
+
+.notice-icon {
+    width: 36px;
+    height: 36px;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    color: var(--accent);
+    background: rgba(59,130,246,.15);
+
+    border-radius: 9px;
+    font-size: 17px;
+}
+
+.permission-notice strong {
+    display: block;
+    color: var(--txt-primary);
+    font-size: 12.5px;
+    margin-bottom: 5px;
+}
+
+.permission-notice p {
+    color: var(--txt-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* TARJETAS */
+
+.permission-stat {
+    height: 100%;
+    min-height: 150px;
+}
+
+.permission-stat .stat-value {
+    font-variant-numeric: tabular-nums;
+}
+
+/* SECCIONES */
+
+.section-title {
+    display: flex;
+    align-items: center;
+    color: var(--txt-primary);
+}
+
+.section-title i {
+    color: var(--accent);
+}
+
+.section-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 6px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 99px;
+
+    color: var(--txt-muted);
+    background: var(--bg-elevated);
+
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+/* FORMULARIO */
+
+#formPermiso .form-control {
+    min-height: 40px;
+}
+
+#formPermiso textarea.form-control {
+    min-height: 82px;
+    resize: vertical;
+}
+
+#formPermiso input[type="date"] {
+    color-scheme: dark;
+}
+
+#formPermiso .form-control:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.form-label {
+    color: var(--txt-secondary);
+}
+
+.period-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 40px;
+    padding: 8px 12px;
+
+    color: var(--txt-primary);
+    background: var(--bg-elevated);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.period-field i {
+    color: var(--accent);
+    font-size: 15px;
+}
+
+/* TABLA */
+
+.permission-table {
+    width: 100%;
+    min-width: 760px;
+}
+
+.permission-table thead th {
+    white-space: nowrap;
+}
+
+.permission-table tbody td {
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+.permission-table .btn {
+    white-space: nowrap;
+}
+
+.permission-table .fw-semibold {
+    color: var(--txt-primary);
+    font-size: 12px;
+}
+
+.permission-table small {
+    font-size: 10.5px;
+}
+
+.table-loading {
+    min-height: 90px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--txt-muted);
+    font-size: 12px;
+}
+
+.table-footnote {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-top: 14px;
+    padding-top: 12px;
+
+    border-top: 1px solid var(--border);
+
+    color: var(--txt-muted);
+    font-size: 10.5px;
+}
+
+.table-footnote i {
+    color: var(--accent-4);
+}
+
+/* ESTADOS */
+
+.permission-table .badge {
+    padding: 5px 9px;
+    border-radius: 99px;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.permission-table .text-bg-success {
+    background: rgba(16,185,129,.15) !important;
+    color: var(--accent-3) !important;
+}
+
+.permission-table .text-bg-warning {
+    background: rgba(245,158,11,.15) !important;
+    color: var(--accent-4) !important;
+}
+
+.permission-table .text-bg-secondary {
+    background: rgba(100,116,139,.18) !important;
+    color: var(--txt-secondary) !important;
+}
+
+.permission-table .text-bg-danger {
+    background: rgba(239,68,68,.15) !important;
+    color: var(--danger) !important;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991px) {
+
+    .page-heading {
+        flex-direction: column;
+    }
+
+    .page-heading > .btn {
+        align-self: flex-start;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .page-heading h1 {
+        font-size: 21px;
+    }
+
+    .permission-notice {
+        padding: 13px;
+    }
+
+    .section-chip {
+        display: none;
+    }
+
+}
+select.form-control option {
+    background: var(--bg-elevated);
+    color: rgb(255, 255, 255);
+}

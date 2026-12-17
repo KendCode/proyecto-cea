@@ -4,124 +4,588 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Registrar estudiante | CEA ABYA YALA</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS independiente -->
+    <link rel="stylesheet" href="../../assets/css/RegistroEstudiante.css">
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container py-4">
+    <!-- OVERLAY RESPONSIVE -->
+    <div id="sidebar-overlay"></div>
 
-    <div class="mb-4">
-        <h2>Registro de estudiantes</h2>
-        <p class="text-muted">
-            Registra estudiantes en las carreras y niveles que tienes asignados.
-        </p>
-    </div>
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
 
-    <div id="mensaje" class="alert d-none"></div>
+        <!-- LOGOTIPO -->
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
 
-    <div class="card shadow-sm">
-        <div class="card-header bg-white">
-            <h5 class="mb-0">Datos personales del estudiante</h5>
+            <div class="brand-text">
+                <div class="name">CEA ABYA YALA</div>
+                <div class="sub">Sistema académico</div>
+            </div>
         </div>
 
-        <div class="card-body">
+        <!-- NAVEGACIÓN -->
+        <div class="sidebar-content">
 
-            <form id="formEstudiante">
+            <div class="nav-section">
+                <div class="nav-section-label">MENÚ PRINCIPAL</div>
 
-                <div class="row g-3">
+                <nav class="nav-item-wrap">
 
-                    <div class="col-md-4">
-                        <label class="form-label">Nombres *</label>
-                        <input type="text" id="nombre"
-                               class="form-control" required>
+                    <a href="dashboard.html" class="nav-link-custom">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="niveles.html" class="nav-link-custom">
+                        <i class="bi bi-diagram-3-fill"></i>
+                        <span>Mis niveles</span>
+                    </a>
+
+                    <a href="subirNotas.html" class="nav-link-custom">
+                        <i class="bi bi-journal-check"></i>
+                        <span>Subir notas</span>
+                    </a>
+
+                    <a href="#" class="nav-link-custom">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                        <span>Módulos</span>
+                    </a>
+
+                </nav>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-label">GESTIÓN ACADÉMICA</div>
+
+                <nav class="nav-item-wrap">
+
+                    <a href="registroEstudiante.html" class="nav-link-custom active">
+                        <i class="bi bi-person-plus-fill"></i>
+                        <span>Registrar estudiante</span>
+                    </a>
+
+                </nav>
+            </div>
+
+        </div>
+
+        <!-- USUARIO -->
+        <div class="sidebar-footer">
+
+            <div class="user-card">
+
+                <div class="user-avatar" id="avatarDocente">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div class="user-info">
+                    <div class="uname" id="nombreDocente">Docente</div>
+                    <div class="urole">Docente</div>
+                </div>
+
+            </div>
+
+            <button type="button" id="btnLogout" class="btn-logout">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>Cerrar sesión</span>
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main id="main">
+
+        <!-- TOPBAR -->
+        <header id="topbar">
+
+            <button type="button" class="hamburger" id="btnMenu">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <div class="topbar-heading">
+                <div class="topbar-title">Gestión académica</div>
+                <div class="topbar-sub">Panel docente / Registro de estudiantes</div>
+            </div>
+
+            <div class="topbar-actions">
+
+                <div class="topbar-status">
+                    <span class="status-indicator"></span>
+                    Sistema activo
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTENIDO DE LA PÁGINA -->
+        <section class="page-content">
+
+            <!-- ENCABEZADO -->
+            <div class="page-header">
+
+                <div class="page-header-info">
+
+                    <div class="page-icon">
+                        <i class="bi bi-person-plus-fill"></i>
                     </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Apellido paterno *</label>
-                        <input type="text" id="apPaterno"
-                               class="form-control" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Apellido materno</label>
-                        <input type="text" id="apMaterno"
-                               class="form-control">
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Carnet de identidad *</label>
-                        <input type="text" id="ci"
-                               class="form-control" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Celular</label>
-                        <input type="tel" id="celular"
-                               class="form-control">
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Sexo</label>
-                        <select id="sexo" class="form-select">
-                            <option value="">Seleccionar</option>
-                            <option value="M">Masculino</option>
-                            <option value="F">Femenino</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Fecha de nacimiento *</label>
-                        <input type="date" id="fechaNacimiento"
-                               class="form-control" required>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Carrera asignada *</label>
-                        <select id="carreraId" class="form-select" required>
-                            <option value="">Cargando carreras...</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Nivel asignado *</label>
-                        <select id="nivelId" class="form-select" required>
-                            <option value="">Seleccionar nivel</option>
-                        </select>
-                    </div>
-
-                    <div class="col-12">
-                        <div class="alert alert-info mb-0">
-                            El sistema generará automáticamente el usuario
-                            y la contraseña inicial del estudiante.
-                        </div>
-                    </div>
-
-                    <div class="col-12">
-                        <button type="submit" id="btnGuardar"
-                                class="btn btn-primary">
-                            Registrar estudiante
-                        </button>
-
-                        <a href="dashboard.html"
-                           class="btn btn-outline-secondary">
-                            Volver
-                        </a>
+                    <div>
+                        <h1>Registro de estudiantes</h1>
+                        <p>
+                            Registra nuevos estudiantes y asigna su información académica.
+                        </p>
                     </div>
 
                 </div>
-            </form>
 
-        </div>
-    </div>
+                <a href="dashboard.html" class="btn-back">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver al dashboard
+                </a>
 
-</div>
+            </div>
 
-<script type="module"
-        src="../../controllers/registroEstudiantesController.js"></script>
+
+            <!-- INFORMACIÓN GENERAL -->
+            <div class="info-grid">
+
+                <!-- AUTORIZACIÓN -->
+                <div class="info-card">
+
+                    <div class="info-card-icon icon-blue">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+
+                    <div class="info-card-content">
+                        <span>Autorización de registro</span>
+                        <strong id="estadoPermiso">Verificando...</strong>
+                    </div>
+
+                </div>
+
+
+                <!-- PERIODO -->
+                <div class="info-card">
+
+                    <div class="info-card-icon icon-purple">
+                        <i class="bi bi-calendar3"></i>
+                    </div>
+
+                    <div class="info-card-content">
+                        <span>Periodo académico</span>
+                        <strong id="periodoActual">Cargando...</strong>
+                        <small>Gestión académica vigente</small>
+                    </div>
+
+                </div>
+
+
+                <!-- DOCENTE -->
+                <div class="info-card">
+
+                    <div class="info-card-icon icon-green">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+
+                    <div class="info-card-content">
+                        <span>Docente responsable</span>
+                        <strong id="nombreDocenteRegistro">Cargando...</strong>
+                        <small>Responsable del registro</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FORMULARIO PRINCIPAL -->
+            <div class="form-card">
+
+                <!-- CABECERA DEL FORMULARIO -->
+                <div class="form-card-header">
+
+                    <div>
+                        <h2>
+                            <i class="bi bi-person-vcard"></i>
+                            Datos del estudiante
+                        </h2>
+
+                        <p>
+                            Completa la información solicitada para registrar al estudiante.
+                        </p>
+                    </div>
+
+                    <div class="required-label">
+                        <span>*</span> Campos obligatorios
+                    </div>
+
+                </div>
+
+
+                <form id="formRegistroEstudiante" autocomplete="off">
+
+                    <!-- SECCIÓN 1 -->
+                    <div class="form-section">
+
+                        <div class="section-heading">
+
+                            <div class="section-number">01</div>
+
+                            <div>
+                                <h3>Información personal</h3>
+                                <p>Datos de identificación del estudiante.</p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-grid">
+
+                            <!-- NOMBRES -->
+                            <div class="form-group">
+                                <label for="nombre">
+                                    Nombre(s) <span>*</span>
+                                </label>
+
+                                <div class="input-wrapper">
+                                    <i class="bi bi-person"></i>
+
+                                    <input
+                                        type="text"
+                                        id="nombre"
+                                        name="nombre"
+                                        placeholder="Ingrese el nombre"
+                                        required>
+                                </div>
+                            </div>
+
+
+                            <!-- APELLIDO PATERNO -->
+                            <div class="form-group">
+                                <label for="ap_paterno">
+                                    Apellido paterno <span>*</span>
+                                </label>
+
+                                <div class="input-wrapper">
+                                    <i class="bi bi-person"></i>
+
+                                    <input
+                                        type="text"
+                                        id="ap_paterno"
+                                        name="ap_paterno"
+                                        placeholder="Ingrese el apellido paterno"
+                                        required>
+                                </div>
+                            </div>
+
+
+                            <!-- APELLIDO MATERNO -->
+                            <div class="form-group">
+                                <label for="ap_materno">
+                                    Apellido materno
+                                </label>
+
+                                <div class="input-wrapper">
+                                    <i class="bi bi-person"></i>
+
+                                    <input
+                                        type="text"
+                                        id="ap_materno"
+                                        name="ap_materno"
+                                        placeholder="Ingrese el apellido materno">
+                                </div>
+                            </div>
+
+
+                            <!-- CI -->
+                            <div class="form-group">
+                                <label for="ci">
+                                    Cédula de identidad (CI) <span>*</span>
+                                </label>
+
+                                <div class="input-wrapper">
+                                    <i class="bi bi-card-text"></i>
+
+                                    <input
+                                        type="text"
+                                        id="ci"
+                                        name="ci"
+                                        placeholder="Ingrese el número de CI"
+                                        required>
+                                </div>
+                            </div>
+
+
+                            <!-- CELULAR -->
+                            <div class="form-group">
+                                <label for="nro_celular">
+                                    Número de celular
+                                </label>
+
+                                <div class="input-wrapper">
+                                    <i class="bi bi-phone"></i>
+
+                                    <input
+                                        type="tel"
+                                        id="nro_celular"
+                                        name="nro_celular"
+                                        placeholder="Ej. 71234567">
+                                </div>
+                            </div>
+
+
+                            <!-- SEXO -->
+                            <div class="form-group">
+                                <label for="sexo">
+                                    Sexo <span>*</span>
+                                </label>
+
+                                <div class="input-wrapper select-wrapper">
+                                    <i class="bi bi-gender-ambiguous"></i>
+
+                                    <select id="sexo" name="sexo" required>
+                                        <option value="">Seleccione una opción</option>
+                                        <option value="Masculino">Masculino</option>
+                                        <option value="Femenino">Femenino</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <!-- FECHA NACIMIENTO -->
+                            <div class="form-group">
+                                <label for="fecha_nac">
+                                    Fecha de nacimiento <span>*</span>
+                                </label>
+
+                                <div class="input-wrapper">
+                                    <i class="bi bi-calendar-event"></i>
+
+                                    <input
+                                        type="date"
+                                        id="fecha_nac"
+                                        name="fecha_nac"
+                                        required>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="section-divider"></div>
+
+
+                    <!-- SECCIÓN 2 -->
+                    <div class="form-section">
+
+                        <div class="section-heading">
+
+                            <div class="section-number">02</div>
+
+                            <div>
+                                <h3>Información académica</h3>
+                                <p>Asignación de carrera y nivel correspondiente.</p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-grid academic-grid">
+
+                            <!-- CARRERA -->
+                            <div class="form-group">
+                                <label for="carreraId">
+                                    Carrera <span>*</span>
+                                </label>
+
+                                <div class="input-wrapper select-wrapper">
+                                    <i class="bi bi-mortarboard"></i>
+
+                                    <select
+                                        id="carreraId"
+                                        name="carreraId"
+                                        required>
+
+                                        <option value="">Cargando carreras...</option>
+
+                                    </select>
+                                </div>
+
+                                <small>
+                                    Solo aparecerán las carreras asignadas a tu usuario.
+                                </small>
+                            </div>
+
+
+                            <!-- NIVEL -->
+                            <div class="form-group">
+                                <label for="nivelId">
+                                    Nivel <span>*</span>
+                                </label>
+
+                                <div class="input-wrapper select-wrapper">
+                                    <i class="bi bi-diagram-3"></i>
+
+                                    <select
+                                        id="nivelId"
+                                        name="nivelId"
+                                        required>
+
+                                        <option value="">Selecciona una carrera primero</option>
+
+                                    </select>
+                                </div>
+
+                                <small>
+                                    Se mostrarán los niveles que tienes asignados.
+                                </small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="section-divider"></div>
+
+
+                    <!-- SECCIÓN 3 -->
+                    <div class="form-section">
+
+                        <div class="section-heading">
+
+                            <div class="section-number">03</div>
+
+                            <div>
+                                <h3>Acceso al sistema</h3>
+                                <p>Información sobre las credenciales del estudiante.</p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="access-notice">
+
+                            <div class="access-icon">
+                                <i class="bi bi-shield-lock-fill"></i>
+                            </div>
+
+                            <div>
+                                <strong>Credenciales de acceso automáticas</strong>
+
+                                <p>
+                                    El sistema generará automáticamente el usuario
+                                    y la contraseña inicial del estudiante según
+                                    los datos registrados. Estos datos se comunicarán
+                                    al estudiante para que pueda ingresar al sistema.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACCIONES -->
+                    <div class="form-actions">
+
+                        <button
+                            type="reset"
+                            class="btn-secondary-custom"
+                            id="btnLimpiar">
+
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Limpiar formulario
+
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            class="btn-primary-custom"
+                            id="btnRegistrarEstudiante">
+
+                            <i class="bi bi-person-plus-fill"></i>
+                            Registrar estudiante
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- FOOTER -->
+            <footer class="page-footer">
+
+                <span>CEA ABYA YALA</span>
+
+                <span>Sistema de Gestión Académica</span>
+
+                <span>© 2026</span>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+
+    <!-- LIBRERÍAS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <!-- CONTROLADOR ORIGINAL -->
+    <script
+        type="module"
+        src="../../controllers/registroEstudiantesController.js">
+    </script>
+
+
+    <!-- MENÚ RESPONSIVE -->
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+        const btnMenu = document.getElementById("btnMenu");
+
+        btnMenu.addEventListener("click", () => {
+            sidebar.classList.toggle("open");
+            overlay.classList.toggle("show");
+        });
+
+        overlay.addEventListener("click", () => {
+            sidebar.classList.remove("open");
+            overlay.classList.remove("show");
+        });
+    </script>
 
 </body>
 </html>

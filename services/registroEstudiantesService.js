@@ -36,18 +36,22 @@ function crearPasswordInicial(fechaNacimiento, ci) {
     return `${dia}-${mes}-${anio}`;
 }
 
+
 function obtenerGestion(periodo) {
-    if (periodo.gestion !== undefined && periodo.gestion !== null) {
-        return String(periodo.gestion);
+    const codigo = String(periodo?.codigo || "")
+        .trim()
+        .replace(/\s+/g, "")
+        .toUpperCase();
+
+    if (!/^(I|II)-\d{4}$/.test(codigo)) {
+        throw new Error(
+            "El código del periodo académico debe tener el formato I-2026 o II-2026. Revise la colección periodos."
+        );
     }
 
-    const coincidencia = String(periodo.codigo || "").match(/\d{4}/);
-    if (coincidencia) return coincidencia[0];
-
-    throw new Error(
-        "El periodo académico no contiene el año de gestión. Revise el campo gestion o el código del periodo."
-    );
+    return codigo;
 }
+
 
 async function comprobarCIUnico(ci) {
     const q = query(

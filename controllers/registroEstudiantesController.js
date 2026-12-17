@@ -1,3 +1,4 @@
+
 import { auth } from "../firebase/auth.js";
 
 import {
@@ -34,22 +35,29 @@ function mostrarMensaje(mensaje, icono = "info", titulo = "") {
             confirmButtonText: "Aceptar"
         });
     }
+
     window.alert(mensaje);
 }
 
 function nombreCompleto(item) {
     return [item.nombre, item.ap_paterno, item.ap_materno]
-        .filter(Boolean).join(" ");
+        .filter(Boolean)
+        .join(" ");
 }
 
 function llenarSelect(select, opciones, textoInicial) {
     if (!select) return;
 
-    select.innerHTML = `<option value="">${textoInicial}</option>` +
+    select.innerHTML =
+        `<option value="">${textoInicial}</option>` +
         opciones.map(item =>
             `<option value="${item.id}">${item.nombre || item.descripcion || item.id}</option>`
         ).join("");
 }
+
+// ========================================
+// MOSTRAR CARRERAS Y NIVELES ASIGNADOS
+// ========================================
 
 function renderAsignaciones() {
     const selectCarrera = $("carreraId");
@@ -57,28 +65,61 @@ function renderAsignaciones() {
 
     if (!selectCarrera || !selectNivel) return;
 
-    const carreraIds = [...new Set(asignaciones.map(a => a.carreraId))];
-    const carrerasPermitidas = carreras.filter(c => carreraIds.includes(c.id));
+    const carreraIds = [...new Set(
+        asignaciones.map(a => a.carreraId)
+    )];
 
-    llenarSelect(selectCarrera, carrerasPermitidas, "Selecciona una carrera");
-    selectNivel.innerHTML = '<option value="">Selecciona un nivel</option>';
+    const carrerasPermitidas = carreras.filter(c =>
+        carreraIds.includes(c.id)
+    );
 
-    selectCarrera.addEventListener("change", renderNivelesPermitidos);
+    llenarSelect(
+        selectCarrera,
+        carrerasPermitidas,
+        "Selecciona una carrera"
+    );
+
+    selectNivel.innerHTML =
+        '<option value="">Selecciona un nivel</option>';
+
+    selectCarrera.addEventListener(
+        "change",
+        renderNivelesPermitidos
+    );
+
     renderNivelesPermitidos();
 }
+
+// ========================================
+// MOSTRAR NIVELES EN ORDEN ACADÉMICO
+// ========================================
 
 function renderNivelesPermitidos() {
     const carreraId = $("carreraId")?.value;
     const selectNivel = $("nivelId");
+
     if (!selectNivel) return;
 
     const nivelesIds = asignaciones
         .filter(a => a.carreraId === carreraId)
         .map(a => a.nivelId);
 
-    const nivelesPermitidos = niveles.filter(n => nivelesIds.includes(n.id));
-    llenarSelect(selectNivel, nivelesPermitidos, "Selecciona un nivel asignado");
+    const nivelesPermitidos = niveles
+        .filter(n => nivelesIds.includes(n.id))
+        .sort((a, b) => {
+            return Number(a.orden) - Number(b.orden);
+        });
+
+    llenarSelect(
+        selectNivel,
+        nivelesPermitidos,
+        "Selecciona un nivel asignado"
+    );
 }
+
+// ========================================
+// VERIFICAR AUTORIZACIÓN
+// ========================================
 
 async function cargarEstadoPermiso() {
     const permiso = await verificarPermisoInscripcion(uidDocente);
@@ -87,37 +128,64 @@ async function cargarEstadoPermiso() {
     if (!permiso) {
         if (aviso) {
             aviso.className = "alert alert-warning";
-            aviso.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-2"></i>No tienes una autorización vigente. Solicita al administrador que habilite tu registro.';
+
+            aviso.innerHTML = `
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                No tienes una autorización vigente.
+                Solicita al administrador que habilite tu registro.
+            `;
         }
+
         if ($("formRegistroEstudiante")) {
-            $("formRegistroEstudiante").querySelectorAll("input, select, button").forEach(c => c.disabled = true);
+            $("formRegistroEstudiante")
+                .querySelectorAll("input, select, button")
+                .forEach(c => c.disabled = true);
         }
+
         return false;
     }
 
     if (aviso) {
-        const inicio = permiso.fechaInicio?.toDate?.().toLocaleDateString("es-BO") || "—";
-        const fin = permiso.fechaFin?.toDate?.().toLocaleDateString("es-BO") || "—";
-        aviso.className = "alert alert-success";
+        const inicio = permiso.fechaInicio?.toDate?.()
+            .toLocaleDateString("es-BO") || "—";
+
+        const fin = permiso.fechaFin?.toDate?.()
+            .toLocaleDateString("es-BO") || "—";
+
+        aviso.className = "";
+
         aviso.innerHTML = `
             <i class="bi bi-shield-check me-2"></i>
             <strong>Autorización vigente.</strong>
-            Puedes registrar varios estudiantes hasta el ${fin}.
-            <span class="d-block small mt-1">Vigencia: ${inicio} al ${fin}. El permiso no se consume con cada registro.</span>`;
+            Puedes registrar varios estudiantes desde ${inicio}
+            hasta el ${fin}.
+        `;
     }
 
     return true;
 }
 
+// ========================================
+// CARGAR FORMULARIO
+// ========================================
+
 async function cargarFormulario() {
     const sesion = usuarioSesion();
+
     uidDocente = auth.currentUser?.uid || sesion.uid;
 
     if (!uidDocente || sesion.rol !== "docente") {
-        throw new Error("No se pudo identificar una sesión docente válida. Vuelve a iniciar sesión.");
+        throw new Error(
+            "No se pudo identificar una sesión docente válida. Vuelve a iniciar sesión."
+        );
     }
 
-    const [listaAsignaciones, listaCarreras, listaNiveles, periodo] = await Promise.all([
+    const [
+        listaAsignaciones,
+        listaCarreras,
+        listaNiveles,
+        periodo
+    ] = await Promise.all([
         obtenerAsignacionesDocente(uidDocente),
         obtenerCarreras(),
         obtenerNiveles(),
@@ -128,21 +196,40 @@ async function cargarFormulario() {
     carreras = listaCarreras;
     niveles = listaNiveles;
 
-    if ($("periodoActual")) $("periodoActual").textContent = periodo.codigo || "—";
-    if ($("nombreDocente")) $("nombreDocente").textContent = nombreCompleto(sesion) || sesion.usuario || "Docente";
+    if ($("periodoActual")) {
+        $("periodoActual").textContent = periodo.codigo || "—";
+    }
+
+    if ($("nombreDocente")) {
+        $("nombreDocente").textContent =
+            nombreCompleto(sesion) || sesion.usuario || "Docente";
+    }
+
+    if ($("nombreDocenteRegistro")) {
+        $("nombreDocenteRegistro").textContent =
+            nombreCompleto(sesion) || sesion.usuario || "Docente";
+    }
 
     if (!asignaciones.length) {
-        throw new Error("No tienes asignaciones de carrera y nivel registradas. Contacta al administrador.");
+        throw new Error(
+            "No tienes asignaciones de carrera y nivel registradas. Contacta al administrador."
+        );
     }
 
     renderAsignaciones();
+
     return cargarEstadoPermiso();
 }
+
+// ========================================
+// REGISTRAR ESTUDIANTE
+// ========================================
 
 async function guardarEstudiante(event) {
     event.preventDefault();
 
     const formulario = $("formRegistroEstudiante");
+
     if (!formulario) return;
 
     const datos = {
@@ -157,9 +244,19 @@ async function guardarEstudiante(event) {
         nivelId: $("nivelId")?.value
     };
 
-    if (!datos.nombre || !datos.ap_paterno || !datos.ci ||
-        !datos.carreraId || !datos.nivelId) {
-        await mostrarMensaje("Completa los campos obligatorios y selecciona una asignación válida.", "warning", "Revisa el formulario");
+    if (
+        !datos.nombre ||
+        !datos.ap_paterno ||
+        !datos.ci ||
+        !datos.carreraId ||
+        !datos.nivelId
+    ) {
+        await mostrarMensaje(
+            "Completa los campos obligatorios y selecciona una asignación válida.",
+            "warning",
+            "Revisa el formulario"
+        );
+
         return;
     }
 
@@ -169,45 +266,83 @@ async function guardarEstudiante(event) {
     try {
         if (boton) {
             boton.disabled = true;
-            boton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Registrando...';
+
+            boton.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Registrando...
+            `;
         }
 
-        // Se vuelve a comprobar la autorización justo antes de crear la cuenta.
-        const permisoVigente = await verificarPermisoInscripcion(uidDocente);
+        // Comprobar nuevamente la autorización.
+        const permisoVigente =
+            await verificarPermisoInscripcion(uidDocente);
+
         if (!permisoVigente) {
-            throw new Error("Tu autorización ya no está vigente. Solicita una nueva habilitación al administrador.");
+            throw new Error(
+                "Tu autorización ya no está vigente. Solicita una nueva habilitación al administrador."
+            );
         }
 
-        const resultado = await registrarEstudianteAutorizado(datos, uidDocente);
+        const resultado =
+            await registrarEstudianteAutorizado(datos, uidDocente);
 
         await mostrarMensaje(
-            `Estudiante registrado correctamente.\n\nUsuario: ${resultado.usuario}\nContraseña inicial: ${resultado.password}\nCarrera y nivel: asignación seleccionada.\n\nEntrega estos datos al estudiante de forma segura.`,
+            `Estudiante registrado correctamente.
+
+Usuario: ${resultado.usuario}
+Contraseña inicial: ${resultado.password}
+
+Carrera y nivel: asignación seleccionada.
+
+Entrega estos datos al estudiante de forma segura.`,
             "success",
             "Registro completado"
         );
 
         formulario.reset();
+
         renderNivelesPermitidos();
 
     } catch (error) {
         console.error(error);
-        await mostrarMensaje(error.message || "No se pudo registrar al estudiante.", "error", "Error de registro");
+
+        await mostrarMensaje(
+            error.message || "No se pudo registrar al estudiante.",
+            "error",
+            "Error de registro"
+        );
+
     } finally {
         if (boton) {
             boton.disabled = false;
-            boton.innerHTML = textoOriginal || '<i class="bi bi-person-plus-fill me-1"></i> Registrar estudiante';
+
+            boton.innerHTML = textoOriginal ||
+                '<i class="bi bi-person-plus-fill me-1"></i> Registrar estudiante';
         }
     }
 }
 
+// ========================================
+// INICIALIZAR CONTROLADOR
+// ========================================
+
 document.addEventListener("DOMContentLoaded", async () => {
-    $("formRegistroEstudiante")?.addEventListener("submit", guardarEstudiante);
+
+    $("formRegistroEstudiante")
+        ?.addEventListener("submit", guardarEstudiante);
 
     try {
         const tienePermiso = await cargarFormulario();
+
         if (tienePermiso === false) return;
+
     } catch (error) {
         console.error(error);
-        await mostrarMensaje(error.message || "No se pudo preparar el formulario.", "error", "No disponible");
+
+        await mostrarMensaje(
+            error.message || "No se pudo preparar el formulario.",
+            "error",
+            "No disponible"
+        );
     }
 });

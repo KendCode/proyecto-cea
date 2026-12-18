@@ -200,17 +200,16 @@ btnGuardar.addEventListener(
             // ==========================
             else {
 
-                const { password, ...datosActualizacion } = data;
-
                 await actualizarUsuario(
                     uidEditar,
-                    datosActualizacion
+                    data
                 );
 
                 Swal.fire({
                     icon: "success",
                     title: "Usuario actualizado",
-                    timer: 1500,
+                    text: "Los datos y las credenciales de acceso fueron actualizados.",
+                    timer: 1800,
                     showConfirmButton: false
                 });
 
@@ -548,6 +547,8 @@ window.editarUsuario = (uid) => {
     ).value =
         usuario.ci;
 
+    actualizarCorreoGenerado();
+
     document.getElementById(
         "fCelular"
     ).value =
@@ -557,6 +558,8 @@ window.editarUsuario = (uid) => {
         "fRol"
     ).value =
         usuario.rol;
+
+    document.getElementById("fRol").disabled = true;
 
     document.getElementById(
         "fSexo"
@@ -684,7 +687,13 @@ document
 
             } catch (error) {
 
-                console.error(error);
+                console.error("Error al eliminar usuario:", error);
+
+                Swal.fire({
+                    icon: "error",
+                    title: "No se pudo completar la eliminación",
+                    text: error.message || "Verifica que la herramienta administrativa local esté iniciada."
+                });
 
             }
 
@@ -729,6 +738,8 @@ function limpiarFormulario() {
         "fRol"
     ).value = "";
 
+    document.getElementById("fRol").disabled = false;
+
     document.getElementById(
         "fSexo"
     ).value = "";
@@ -737,11 +748,29 @@ function limpiarFormulario() {
         "fFechaNac"
     ).value = "";
 
+    document.getElementById("fCorreoGen").value = "";
+
     document.getElementById(
         "fEstado"
     ).value = "true";
 
 }
+
+// ==========================
+// CORREO INTERNO GENERADO
+// ==========================
+function actualizarCorreoGenerado() {
+    const nombre = document.getElementById("fNombre")?.value.trim() || "";
+    const ci = document.getElementById("fCi")?.value.trim() || "";
+    const primerNombre = nombre.split(/\s+/)[0]?.toLowerCase() || "";
+    const usuario = primerNombre && ci ? `${primerNombre}_${ci}` : "";
+    const correo = usuario ? `${usuario}@sistema.com` : "";
+    const campo = document.getElementById("fCorreoGen");
+    if (campo) campo.value = correo;
+}
+
+document.getElementById("fNombre")?.addEventListener("input", actualizarCorreoGenerado);
+document.getElementById("fCi")?.addEventListener("input", actualizarCorreoGenerado);
 
 // ==========================
 // FILTROS

@@ -11,8 +11,7 @@ import {
     serverTimestamp,
     collection,
     getDocs,
-    updateDoc,
-    deleteDoc
+    getDoc
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
 // Autenticación secundaria para crear cuentas
@@ -24,6 +23,11 @@ import {
 import {
     db
 } from "../firebase/firestore.js";
+
+import {
+    actualizarCuentaAdministrativa,
+    eliminarCuentaAdministrativa
+} from "./adminLocalService.js";
 
 
 // ==========================
@@ -125,11 +129,40 @@ export async function crearUsuario(data) {
 
 export async function actualizarUsuario(id, data) {
 
-    await updateDoc(
-        doc(db, "usuarios", id),
-        data
-    );
+    if (!id) throw new Error("No se indicó el usuario que se desea actualizar.");
 
+    const referencia = doc(db, "usuarios", id);
+    const snapshot = await getDoc(referencia);
+
+    if (!snapshot.exists()) {
+        throw new Error("El usuario ya no existe en Firestore.");
+    }
+
+    const actual = snapshot.data();
+
+    // Lista permitida: nunca se envían contraseñas ni cambios de rol.
+    const camposPermitidos = [
+        "usuario",
+        "nombre",
+        "ap_paterno",
+        "ap_materno",
+        "ci",
+        "correo",
+        "nro_celular",
+        "sexo",
+        "fecha_nac",
+        "estado"
+    ];
+
+    const perfil = {};
+
+    for (const campo of camposPermitidos) {
+        perfil[campo] = Object.prototype.hasOwnProperty.call(data, campo)
+            ? data[campo]
+            : actual[campo];
+    }
+
+    return actualizarCuentaAdministrativa(id, perfil);
 }
 
 
@@ -165,8 +198,10 @@ export async function obtenerUsuarios() {
 
 export async function eliminarUsuario(uid) {
 
-    await deleteDoc(
-        doc(db, "usuarios", uid)
-    );
+    if (!uid) throw new Error("No se indicó el usuario que se desea eliminar.");
+
+    // El servicio local elimina Authentication y las relaciones verificables
+    // antes de borrar el documento principal de usuarios.
+    return eliminarCuentaAdministrativa(uid);
 
 }
